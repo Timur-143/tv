@@ -1,0 +1,110 @@
+import pygame  # библиотека для графики
+import sys      # для выхода из программы
+
+# -----------------------------
+# НАСТРОЙКА ЭКРАНА
+# -----------------------------
+WIDTH = 600   # ширина окна
+HEIGHT = 600  # высота окна
+GRID_SIZE = 3 # 3x3 сетка
+
+CELL_SIZE = WIDTH // GRID_SIZE  # размер одного квадрата
+
+# -----------------------------
+# ЦВЕТА
+# -----------------------------
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+YELLOW = (255, 255, 0)
+
+# -----------------------------
+# ИНИЦИАЛИЗАЦИЯ PYGAME
+# -----------------------------
+pygame.init()
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("3x3 Dock Station")
+
+clock = pygame.time.Clock()
+
+# -----------------------------
+# ПОЛОЖЕНИЕ КУРСОРА
+# -----------------------------
+selected_x = 0
+selected_y = 0
+
+# -----------------------------
+# ФУНКЦИЯ РИСОВАНИЯ СЕТКИ
+# -----------------------------
+def draw_grid():
+    screen.fill(BLACK)  # фон
+
+    for y in range(GRID_SIZE):
+        for x in range(GRID_SIZE):
+
+            # координаты квадрата
+            rect = pygame.Rect(
+                x * CELL_SIZE,
+                y * CELL_SIZE,
+                CELL_SIZE,
+                CELL_SIZE
+            )
+
+            # если это выбранный квадрат — подсветка
+            if x == selected_x and y == selected_y:
+                pygame.draw.rect(screen, YELLOW, rect, 5)  # жёлтая рамка
+            else:
+                pygame.draw.rect(screen, WHITE, rect, 2)   # белая рамка
+
+# -----------------------------
+# УПРАВЛЕНИЕ (клавиатура / пульт через эмуляцию кнопок)
+# -----------------------------
+def move(dx, dy):
+    global selected_x, selected_y
+
+    selected_x += dx
+    selected_y += dy
+
+    # ограничение 0–2
+    selected_x = max(0, min(GRID_SIZE - 1, selected_x))
+    selected_y = max(0, min(GRID_SIZE - 1, selected_y))
+
+# -----------------------------
+# ГЛАВНЫЙ ЦИКЛ
+# -----------------------------
+running = True
+while running:
+
+    for event in pygame.event.get():
+
+        # выход
+        if event.type == pygame.QUIT:
+            running = False
+
+        # -----------------------------
+        # УПРАВЛЕНИЕ С КЛАВИАТУРЫ
+        # (пульт потом будет слать те же команды)
+        # -----------------------------
+        if event.type == pygame.KEYDOWN:
+
+            if event.key == pygame.K_LEFT:
+                move(-1, 0)
+
+            elif event.key == pygame.K_RIGHT:
+                move(1, 0)
+
+            elif event.key == pygame.K_UP:
+                move(0, -1)
+
+            elif event.key == pygame.K_DOWN:
+                move(0, 1)
+
+            elif event.key == pygame.K_RETURN:
+                # "OK кнопка"
+                print(f"Выбран квадрат: {selected_x + selected_y * 3 + 1}")
+
+    draw_grid()  # рисуем интерфейс
+    pygame.display.flip()  # обновляем экран
+    clock.tick(60)  # 60 FPS
+
+pygame.quit()
+sys.exit()
